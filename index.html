@@ -199,6 +199,25 @@
     #needle { cursor: grab; touch-action: none; }
     #needle.dragging { cursor: grabbing; }
     .controls { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+    .confirm { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: center; }
+    .confirm[hidden] { display: none; }
+    .confirm span { font-weight: 600; }
+    .btn-yes { background: var(--z4); color: #10141f; }
+    .btn-yes:hover { background: #45c9b6; }
+    .arrows { display: flex; gap: 24px; }
+    .arrows.off { visibility: hidden; }
+    .arrow-btn {
+      width: 72px;
+      height: 56px;
+      padding: 0;
+      font-size: 24px;
+      border-radius: 16px;
+      background: var(--needle);
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .arrow-btn:hover { background: #ee5555; }
   </style>
 </head>
 <body>
@@ -302,6 +321,12 @@
 
     <div id="score" class="score" aria-live="polite"></div>
 
+    <!-- Flechas para mover la aguja (más fácil que arrastrar en el teléfono) -->
+    <div id="arrows" class="arrows">
+      <button id="needleLeft" class="arrow-btn" aria-label="Mover la aguja a la izquierda">◀</button>
+      <button id="needleRight" class="arrow-btn" aria-label="Mover la aguja a la derecha">▶</button>
+    </div>
+
     <div class="card" aria-label="Carta">
       <span id="cardLeft" class="card-side left"></span>
       <span class="card-arrow">⟷</span>
@@ -310,6 +335,14 @@
 
     <div class="controls">
       <button id="toggle">Ocultar</button>
+      <div id="confirm" class="confirm" hidden>
+        <span>¿Mostrar el resultado?</span>
+        <button id="confirmYes" class="btn-yes">Sí</button>
+        <button id="confirmNo">No</button>
+      </div>
+    </div>
+
+    <div class="controls">
       <button id="newRound">Nueva ronda</button>
     </div>
   </section>
@@ -552,15 +585,48 @@
       scoreEl.textContent = "";
       roundScored = false;
       toggleBtn.disabled = false;
+      askConfirm(false);
       needle.setAttribute("visibility", "hidden");
       setCovered(false);
       renderScoreboard();
     }
 
+    // ---- Flechas: mueven la aguja de a 1°; manteniendo apretado, se repite ----
+    const arrows = document.getElementById("arrows");
+    const NEEDLE_STEP = 1;
+    function holdToMove(btn, direction) {
+      let delayTimer = null, repeatTimer = null;
+      const step = () => { if (covered) setNeedle(needleAngle + direction * NEEDLE_STEP); };
+      const stop = () => { clearTimeout(delayTimer); clearInterval(repeatTimer); };
+      btn.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        step();
+        delayTimer = setTimeout(() => (repeatTimer = setInterval(step, 40)), 350);
+      });
+      ["pointerup", "pointerleave", "pointercancel"].forEach((ev) => btn.addEventListener(ev, stop));
+      btn.addEventListener("contextmenu", (e) => e.preventDefault()); // evita el menú al mantener apretado
+    }
+    // Izquierda = hacia 180°, derecha = hacia 0°.
+    holdToMove(document.getElementById("needleLeft"), +1);
+    holdToMove(document.getElementById("needleRight"), -1);
+
+    // ---- Confirmación antes de mostrar ----
+    const confirmBox = document.getElementById("confirm");
+    function askConfirm(show) {
+      confirmBox.hidden = !show;
+      toggleBtn.hidden = show;
+    }
+    document.getElementById("confirmYes").addEventListener("click", () => {
+      askConfirm(false);
+      setCovered(false);
+    });
+    document.getElementById("confirmNo").addEventListener("click", () => askConfirm(false));
+
     let covered = false;
     function setCovered(value) {
       covered = value;
       cover.setAttribute("visibility", covered ? "visible" : "hidden");
+      arrows.classList.toggle("off", !covered);
       toggleBtn.textContent = covered ? "Mostrar" : "Ocultar";
       if (covered) {
         // Al tapar, la aguja aparece en el medio, lista para arrastrar.
@@ -572,7 +638,8 @@
       }
     }
 
-    toggleBtn.addEventListener("click", () => setCovered(!covered));
+    // Ocultar tapa enseguida; Mostrar pide confirmación con Sí / No.
+    toggleBtn.addEventListener("click", () => (covered ? askConfirm(true) : setCovered(true)));
     document.getElementById("newRound").addEventListener("click", () => newRound());
   </script>
 </body>
