@@ -293,7 +293,7 @@
       <h2>¿A cuántos puntos quieren jugar?</h2>
       <div class="stepper">
         <button id="goalMinus" class="step-btn" aria-label="Menos puntos">−</button>
-        <input id="goalInput" type="number" inputmode="numeric" min="11" max="99" step="1" value="20" aria-label="Puntos para ganar" />
+        <input id="goalInput" type="number" inputmode="numeric" min="10" max="99" step="1" value="10" aria-label="Puntos para ganar" />
         <button id="goalPlus" class="step-btn" aria-label="Más puntos">+</button>
       </div>
       <p id="goalError" class="goal-error" aria-live="polite"></p>
@@ -477,7 +477,7 @@
     }
 
     // ---- Puntos para ganar (solo con dos equipos) ----
-    const GOAL_MIN = 11, GOAL_MAX = 99;
+    const GOAL_MIN = 10, GOAL_MAX = 99;
     let goal = 0;       // 0 = sin límite (un equipo)
     let winner = -1;    // índice del equipo ganador, -1 si nadie ganó todavía
     const goalInput = document.getElementById("goalInput");
@@ -500,7 +500,7 @@
 
     function stepGoal(delta) {
       const current = readGoal() ?? Number.parseInt(goalInput.value, 10);
-      const base = Number.isFinite(current) ? current : 20;
+      const base = Number.isFinite(current) ? current : GOAL_MIN;
       goalInput.value = Math.min(GOAL_MAX, Math.max(GOAL_MIN, base + delta));
       checkGoal();
     }
@@ -633,6 +633,40 @@
       ["Opcional", "Obligatorio"],
       ["Rápido", "Lento"],
       ["Es ético comerlo", "No es ético comerlo"],
+      ["80s", "90s"],
+      ["Es de mala persona", "Es de buena persona"],
+      ["Recto", "Curvado"],
+      ["Posesión normal", "Posesión rara"],
+      ["Comida seca", "Comida húmeda"],
+      ["Necesito", "Quiero"],
+      ["Tema nada controvertido", "Tema controvertido"],
+      ["Actividad mental", "Actividad física"],
+      ["Película de acción", "Película de aventuras"],
+      ["Persona desagradable", "Persona agradable"],
+      ["Posesión menospreciada", "Posesión sobrevalorada"],
+      ["Persona madura", "Persona inmadura"],
+      ["Distopía", "Utopía"],
+      ["Buen ingrediente para pizzas", "Mal ingrediente para pizzas"],
+      ["Amado", "Odiado"],
+      ["Trabajo", "Vocación"],
+      ["Ocurre lentamente", "Ocurre de repente"],
+      ["Algo feo", "Algo hermoso"],
+      ["Buena película", "Mala película"],
+      ["Es mejor el libro", "Es mejor la película"],
+      ["Introvertido", "Extrovertido"],
+      ["Mascota común", "Mascota exótica"],
+      ["Inflexible", "Flexible"],
+      ["Sin pelo", "Peludo"],
+      ["Viaje corto", "Viaje largo"],
+      ["Dañino", "Saludable"],
+      ["Inculto", "Culto"],
+      ["Difícil de recordar", "Fácil de recordar"],
+      ["Hombre feo", "Hombre guapo"],
+      ["Difícil de encontrar", "Fácil de encontrar"],
+      ["Actor infravalorado", "Actor sobrevalorado"],
+      ["Oscuro", "Claro"],
+      ["Sin talento", "Con talento"],
+      ["Placer culposo", "Amor declarado"],
     ];
     let lastCard = -1;
 
