@@ -182,11 +182,22 @@
       letter-spacing: 0.05em;
     }
     .card-side {
-      flex: 1;
-      padding: 18px 12px;
+      flex: 1 1 0;
+      min-width: 0;
+      min-height: 84px;
+      padding: 14px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       text-align: center;
       color: #10141f;
+      line-height: 1.15;
+      overflow-wrap: break-word;
+      hyphens: auto;
     }
+    /* Textos largos ("Película que Godzilla arruinaría") con letra más chica */
+    .card-side.long { font-size: 16px; letter-spacing: 0.02em; }
+    .card-side.xlong { font-size: 13px; letter-spacing: 0; }
     .card-side.left { background: var(--card-left); }
     .card-side.right { background: var(--card-right); }
     .card-arrow {
@@ -432,6 +443,57 @@
       ["Frío", "Caliente"],
       ["Bajo", "Alto"],
       ["Malo", "Bueno"],
+      ["Para niños", "Para adultos"],
+      ["Comida infravalorada", "Comida sobrevalorada"],
+      ["Poco útil durante una emergencia", "Útil durante una emergencia"],
+      ["Sabio", "Inteligente"],
+      ["Amigo", "Enemigo"],
+      ["Impopular", "Popular"],
+      ["Buena cita", "Mala cita"],
+      ["Héroe", "Villano"],
+      ["Relajante", "Estresante"],
+      ["Profesión aburrida", "Profesión divertida"],
+      ["Liberal", "Conservador"],
+      ["Invento útil", "Invento inútil"],
+      ["Cereal asqueroso", "Cereal delicioso"],
+      ["Débil", "Fuerte"],
+      ["De moda", "Clásico"],
+      ["Parte del cuerpo poco útil", "Parte del cuerpo útil"],
+      ["Tradicionalmente masculino", "Tradicionalmente femenino"],
+      ["Mala serie de TV", "Buena serie de TV"],
+      ["Animal redondo", "Animal puntiagudo"],
+      ["Inestable", "Estable"],
+      ["Fácil de matar", "Difícil de matar"],
+      ["No da confianza", "Da confianza"],
+      ["Dividido", "Entero"],
+      ["Actividad impopular", "Actividad popular"],
+      ["Músico infravalorado", "Músico sobrevalorado"],
+      ["Vicio", "Virtud"],
+      ["Fácil de deletrear", "Difícil de deletrear"],
+      ["Sin importancia", "Importante"],
+      ["Película que Godzilla arruinaría", "Película que Godzilla mejoraría"],
+      ["Inútil", "Útil"],
+      ["Mala música", "Buena música"],
+      ["Antihigiénico", "Higiénico"],
+      ["Inofensivo", "Perjudicial"],
+      ["Fracaso", "Obra maestra"],
+      ["Imperdonable", "Perdonable"],
+      ["Lucha por la libertad", "Terrorista"],
+      ["Pasado de moda", "A la moda"],
+      ["Hobby aburrido", "Hobby divertido"],
+      ["Poco ético", "Ético"],
+      ["Comida pesada", "Comida ligera"],
+      ["Fácil de hacer", "Difícil de hacer"],
+      ["La peor canción", "La mejor canción"],
+      ["Aburrido", "Divertido"],
+      ["Deporte", "Juego"],
+      ["Tiene buen sabor", "Tiene feo sabor"],
+      ["Parece una persona", "No parece una persona"],
+      ["Temporal", "Permanente"],
+      ["Vulgar", "Con clase"],
+      ["Increíble", "Creíble"],
+      ["Poco efectivo", "Efectivo"],
+      ["Mal superpoder", "Buen superpoder"],
     ];
     let lastCard = -1;
 
@@ -442,8 +504,14 @@
         i = Math.floor(Math.random() * CARDS.length);
       } while (CARDS.length > 1 && i === lastCard);
       lastCard = i;
-      document.getElementById("cardLeft").textContent = CARDS[i][0];
-      document.getElementById("cardRight").textContent = CARDS[i][1];
+      // Ambos lados con el mismo tamaño de letra, según el texto más largo.
+      const longest = Math.max(CARDS[i][0].length, CARDS[i][1].length);
+      ["cardLeft", "cardRight"].forEach((id, side) => {
+        const el = document.getElementById(id);
+        el.textContent = CARDS[i][side];
+        el.classList.toggle("long", longest > 10 && longest <= 20);
+        el.classList.toggle("xlong", longest > 20);
+      });
     }
 
     const svgNS = "http://www.w3.org/2000/svg";
