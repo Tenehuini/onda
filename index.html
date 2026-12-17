@@ -142,7 +142,7 @@
       justify-content: space-between;
       gap: 12px;
     }
-    .topbar button { padding: 8px 16px; font-size: 14px; }
+    .topbar button { padding: 8px 14px; font-size: 14px; white-space: nowrap; flex-shrink: 0; }
     .scoreboard { display: flex; gap: 8px; font-weight: 700; }
     .team {
       padding: 6px 12px;
@@ -152,6 +152,35 @@
       white-space: nowrap;
     }
     .team.current { border-color: var(--fg); }
+    .stepper { display: flex; align-items: center; justify-content: center; gap: 16px; }
+    .step-btn {
+      width: 64px;
+      height: 64px;
+      padding: 0;
+      font-size: 32px;
+      border-radius: 18px;
+      touch-action: manipulation;
+    }
+    #goalInput {
+      width: 120px;
+      padding: 8px 0;
+      font: inherit;
+      font-size: 48px;
+      font-weight: 800;
+      text-align: center;
+      color: var(--fg);
+      background: var(--panel);
+      border: 2px solid var(--btn-hover);
+      border-radius: 18px;
+      -moz-appearance: textfield;
+      appearance: textfield;
+    }
+    #goalInput::-webkit-inner-spin-button,
+    #goalInput::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    #goalInput:focus { outline: none; border-color: var(--fg); }
+    #goalInput.invalid { border-color: var(--needle); }
+    .goal-error { margin: 0; min-height: 1.3em; color: var(--needle); text-align: center; font-weight: 600; }
+    .winner { color: var(--z4); font-weight: 800; }
     .turn { margin: -12px 0 0; color: var(--muted); min-height: 1.2em; }
 
     #dial { width: min(640px, 100%); height: auto; display: block; }
@@ -254,6 +283,22 @@
         <button id="openRules">Cómo se juega</button>
         <button id="openInstall">Cómo instalar la app</button>
       </div>
+    </div>
+  </section>
+
+  <!-- ================= PUNTOS PARA GANAR (dos equipos) ================= -->
+  <section id="setup" class="screen">
+    <h1>ONDA</h1>
+    <div class="home-section">
+      <h2>¿A cuántos puntos quieren jugar?</h2>
+      <div class="stepper">
+        <button id="goalMinus" class="step-btn" aria-label="Menos puntos">−</button>
+        <input id="goalInput" type="number" inputmode="numeric" min="11" max="99" step="1" value="20" aria-label="Puntos para ganar" />
+        <button id="goalPlus" class="step-btn" aria-label="Más puntos">+</button>
+      </div>
+      <p id="goalError" class="goal-error" aria-live="polite"></p>
+      <button id="startTwo" class="btn-big btn-two">Empezar</button>
+      <button id="setupBack">← Volver</button>
     </div>
   </section>
 
@@ -413,23 +458,74 @@
         scoreboard.innerHTML = teamScores
           .map((s, i) => `<span class="team${i === currentTeam ? " current" : ""}">Equipo ${i + 1}: ${s}</span>`)
           .join("");
-        turnEl.textContent = `Turno del Equipo ${currentTeam + 1}`;
+        if (winner >= 0) {
+          turnEl.innerHTML = `<span class="winner">¡Ganó el Equipo ${winner + 1}!</span>`;
+        } else {
+          turnEl.textContent = `Turno del Equipo ${currentTeam + 1} · Gana el primero en llegar a ${goal}`;
+        }
       }
     }
 
-    function startGame(teams) {
+    function startGame(teams, goalPoints = 0) {
       teamCount = teams;
       teamScores = Array(teams).fill(0);
       currentTeam = 0;
+      goal = goalPoints;
+      winner = -1;
       showScreen("game");
       newRound(false);
     }
 
+    // ---- Puntos para ganar (solo con dos equipos) ----
+    const GOAL_MIN = 11, GOAL_MAX = 99;
+    let goal = 0;       // 0 = sin límite (un equipo)
+    let winner = -1;    // índice del equipo ganador, -1 si nadie ganó todavía
+    const goalInput = document.getElementById("goalInput");
+    const goalError = document.getElementById("goalError");
+
+    // Devuelve el número si es un entero entre 11 y 99; si no, null.
+    function readGoal() {
+      const text = goalInput.value.trim();
+      if (!/^\d+$/.test(text)) return null;
+      const n = Number(text);
+      return n >= GOAL_MIN && n <= GOAL_MAX ? n : null;
+    }
+
+    function checkGoal() {
+      const ok = readGoal() !== null;
+      goalInput.classList.toggle("invalid", !ok);
+      goalError.textContent = ok ? "" : `Elegí un número entero entre ${GOAL_MIN} y ${GOAL_MAX}.`;
+      return ok;
+    }
+
+    function stepGoal(delta) {
+      const current = readGoal() ?? Number.parseInt(goalInput.value, 10);
+      const base = Number.isFinite(current) ? current : 20;
+      goalInput.value = Math.min(GOAL_MAX, Math.max(GOAL_MIN, base + delta));
+      checkGoal();
+    }
+
+    document.getElementById("goalMinus").addEventListener("click", () => stepGoal(-1));
+    document.getElementById("goalPlus").addEventListener("click", () => stepGoal(+1));
+    goalInput.addEventListener("input", checkGoal);
+    goalInput.addEventListener("keydown", (e) => { if (e.key === "Enter") document.getElementById("startTwo").click(); });
+    document.getElementById("startTwo").addEventListener("click", () => {
+      if (checkGoal()) startGame(2, readGoal());
+    });
+    document.getElementById("setupBack").addEventListener("click", () => showScreen("home"));
+
     document.querySelectorAll("[data-teams]").forEach((b) =>
-      b.addEventListener("click", () => startGame(Number(b.dataset.teams)))
+      b.addEventListener("click", () => {
+        if (b.dataset.teams === "2") {
+          checkGoal();
+          showScreen("setup");
+        } else {
+          startGame(1);
+        }
+      })
     );
     document.getElementById("backHome").addEventListener("click", () => {
-      if (confirm("¿Volver al inicio? Se perderá la partida actual.")) showScreen("home");
+      if (winner >= 0 || confirm("¿Volver al inicio? Se perderá la partida actual.")) showScreen("home");
     });
 
     // =============== Semicírculo y zona objetivo ===============
@@ -494,6 +590,49 @@
       ["Increíble", "Creíble"],
       ["Poco efectivo", "Efectivo"],
       ["Mal superpoder", "Buen superpoder"],
+      ["Artesanal", "Producido en masa"],
+      ["Estúpido", "Brillante"],
+      ["Mejor caliente", "Mejor frío"],
+      ["Cuadrado", "Redondo"],
+      ["Sustento", "Alta cocina"],
+      ["Blando", "Duro"],
+      ["Empresa menos malvada", "Empresa más malvada"],
+      ["Snack", "Comida"],
+      ["Huele mal", "Huele bien"],
+      ["Nadie lo hace", "Todo el mundo lo hace"],
+      ["Efímero", "Longevo"],
+      ["Popular", "De nicho"],
+      ["Animal aterrador", "Animal simpático"],
+      ["Naturaleza", "Crianza"],
+      ["Sin valor", "De valor incalculable"],
+      ["Malgastar el tiempo", "Aprovechar el tiempo"],
+      ["Película triste", "Película alegre"],
+      ["Prueba de que Dios existe", "Prueba de que Dios no existe"],
+      ["Redondo", "Puntiagudo"],
+      ["Te hace bien", "Te hace mal"],
+      ["Rugoso", "Suave"],
+      ["Película infravalorada", "Película sobrevalorada"],
+      ["Pacífico", "Beligerante"],
+      ["Especialidad inútil", "Especialidad útil"],
+      ["Modelo a seguir", "Mala influencia"],
+      ["Peor atleta de la historia", "Mejor atleta de la historia"],
+      ["Reemplazable", "Irreemplazable"],
+      ["Culturalmente relevante", "Culturalmente irrelevante"],
+      ["Peligroso", "Seguro"],
+      ["Comedia", "Drama"],
+      ["Lugar tranquilo", "Lugar ruidoso"],
+      ["No es un sandwich", "Es un sandwich"],
+      ["Mal hecho", "Bien hecho"],
+      ["Tiene mala reputación", "Tiene buena reputación"],
+      ["Sencillo", "Lujoso"],
+      ["Animal poco sexy", "Animal sexy"],
+      ["Mala calidad", "Buena calidad"],
+      ["Difícil de pronunciar", "Fácil de pronunciar"],
+      ["Ordinario", "Extraordinario"],
+      ["Analógico", "Digital"],
+      ["Opcional", "Obligatorio"],
+      ["Rápido", "Lento"],
+      ["Es ético comerlo", "No es ético comerlo"],
     ];
     let lastCard = -1;
 
@@ -635,10 +774,22 @@
       toggleBtn.disabled = true; // la ronda ya está cerrada
       scoreEl.textContent = pts === 1 ? "1 punto" : `${pts} puntos`;
       scoreEl.style.color = pts ? COLORS[pts] : "var(--fg)";
+      // Con dos equipos, gana el primero que llega a los puntos elegidos.
+      if (goal && teamScores[currentTeam] >= goal) {
+        winner = currentTeam;
+        newRoundBtn.textContent = "Volver al inicio";
+      }
       renderScoreboard();
     }
 
+    const newRoundBtn = document.getElementById("newRound");
+    newRoundBtn.addEventListener("click", () => {
+      if (winner >= 0) showScreen("home");
+      else newRound();
+    });
+
     function newRound(nextTurn = true) {
+      newRoundBtn.textContent = "Nueva ronda";
       // Con dos equipos, el turno pasa al otro equipo.
       if (nextTurn && teamCount > 1) currentTeam = (currentTeam + 1) % teamCount;
 
@@ -708,7 +859,6 @@
 
     // Ocultar tapa enseguida; Mostrar pide confirmación con Sí / No.
     toggleBtn.addEventListener("click", () => (covered ? askConfirm(true) : setCovered(true)));
-    document.getElementById("newRound").addEventListener("click", () => newRound());
   </script>
 </body>
 </html>
