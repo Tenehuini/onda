@@ -314,7 +314,7 @@
         <span class="pill" style="background: var(--z4)">4</span> en el centro,
         <span class="pill" style="background: var(--z3)">3</span> a los lados y
         <span class="pill" style="background: var(--z2)">2</span> en las puntas. Fuera de la zona, 0.</li>
-      <li>Pulsan <strong>Nueva ronda</strong> y otra persona da la pista.</li>
+      <li>Pulsan <strong>Nueva ronda</strong> y le pasan el teléfono a otra persona, que da la pista. El semicírculo aparece tapado: solo ella pulsa <strong>Visualizar</strong> para ver la nueva zona objetivo.</li>
     </ol>
     <h3>Con un equipo</h3>
     <p>Juegan todos juntos y suman puntos entre todos. Vayan turnándose para dar la pista.</p>
@@ -972,10 +972,12 @@
     const newRoundBtn = document.getElementById("newRound");
     newRoundBtn.addEventListener("click", () => {
       if (winner >= 0) showScreen("home");
-      else newRound();
+      else newRound(true, true);
     });
 
-    function newRound(nextTurn = true) {
+    // veil: tapa la zona objetivo hasta que quien da la pista pulse "Visualizar",
+    // así nadie la ve de reojo al pasar el teléfono.
+    function newRound(nextTurn = true, veil = false) {
       newRoundBtn.textContent = "Nueva ronda";
       // Con dos equipos, el turno pasa al otro equipo.
       if (nextTurn && teamCount > 1) currentTeam = (currentTeam + 1) % teamCount;
@@ -994,7 +996,17 @@
       askConfirm(false);
       needle.setAttribute("visibility", "hidden");
       setCovered(false);
+      setVeiled(veil);
       renderScoreboard();
+    }
+
+    // ---- Tapa previa: oculta la ronda nueva hasta pulsar "Visualizar" ----
+    let veiled = false;
+    function setVeiled(value) {
+      veiled = value;
+      if (veiled) cover.setAttribute("visibility", "visible");
+      else if (!covered) cover.setAttribute("visibility", "hidden");
+      toggleBtn.textContent = veiled ? "Visualizar" : covered ? "Mostrar" : "Ocultar";
     }
 
     // ---- Flechas: mueven la aguja de a 1°; manteniendo apretado, se repite ----
@@ -1045,7 +1057,12 @@
     }
 
     // Ocultar tapa enseguida; Mostrar pide confirmación con Sí / No.
-    toggleBtn.addEventListener("click", () => (covered ? askConfirm(true) : setCovered(true)));
+    // "Visualizar" destapa la ronda nueva sin pedir confirmación.
+    toggleBtn.addEventListener("click", () => {
+      if (veiled) setVeiled(false);
+      else if (covered) askConfirm(true);
+      else setCovered(true);
+    });
   </script>
 </body>
 </html>
