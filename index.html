@@ -771,6 +771,38 @@
       ["Nombre de perro", "Nombre de gato"],
       ["Saludo normal", "Saludo raro"],
       ["Dictadura", "Democracia"],
+      ["Duradero", "Frágil"],
+      ["Alta cocina", "Comida callejera"],
+      ["Da miedo", "Reconforta"],
+      ["Mucho esfuerzo", "Poco esfuerzo"],
+      ["Mejor verlo", "Mejor hacerlo"],
+      ["Buena excusa", "Mala excusa"],
+      ["Urgente", "No urgente"],
+      ["Buen uso de la IA", "Mal uso de la IA"],
+      ["Hay que visitarlo", "Evitar a toda costa"],
+      ["Buen lugar para reírse", "Mal lugar para reírse"],
+      ["Cosa que da pereza", "Cosa que da ganas"],
+      ["Exigente", "Fácil de contentar"],
+      ["Límite sano", "Rasgo tóxico"],
+      ["Motivo válido para dejarlo/a", "Motivo tonto para dejarlo/a"],
+      ["Gesto romántico", "Gesto inquietante"],
+      ["Destino romántico", "Destino aburrido"],
+      ["Irresistible", "Fácil de resistir"],
+      ["Coqueteo inocente", "Pasarse de la raya"],
+      ["Querrías que lo vieran tus padres", "No querrías que lo vieran tus padres"],
+      ["Español formal", "Jerga/lunfardo"],
+      ["Ligero", "Pesado"],
+      ["Combinan bien", "Combinan mal"],
+      ["Divertido bajo la lluvia", "Estropeado por la lluvia"],
+      ["Buen disfraz", "Mal disfraz"],
+      ["Buena canción de karaoke", "Mala canción de karaoke"],
+      ["Mejor aperitivo de fiesta", "Peor aperitivo de fiesta"],
+      ["Buena tradición navideña", "Tradición navideña rara"],
+      ["Divertido en una boda", "Incómodo en una boda"],
+      ["Mejor forma de pasar nochevieja", "Peor forma de pasar nochevieja"],
+      ["Animado", "Deprimido"],
+      ["Cálido y tierno", "Frío y áspero"],
+      ["Tecnología buena", "Tecnología mala"],
     ];
     let lastCard = -1;
 
@@ -788,8 +820,25 @@
         el.textContent = CARDS[i][side];
         el.classList.toggle("long", longest > 10 && longest <= 20);
         el.classList.toggle("xlong", longest > 20);
+        el.style.fontSize = "";
       });
+      fitCard();
     }
+
+    // Si una palabra larga ("Extraordinario", "Jerga/lunfardo") no entra en su
+    // mitad de la carta, achicamos la letra de ambos lados hasta que entre.
+    function fitCard() {
+      const sides = ["cardLeft", "cardRight"].map((id) => document.getElementById(id));
+      if (!sides[0].offsetParent) return; // la carta no está en pantalla
+      sides.forEach((el) => (el.style.fontSize = ""));
+      let size = parseFloat(getComputedStyle(sides[0]).fontSize);
+      const overflows = () => sides.some((el) => el.scrollWidth > el.clientWidth);
+      while (overflows() && size > 10) {
+        size -= 1;
+        sides.forEach((el) => (el.style.fontSize = size + "px"));
+      }
+    }
+    window.addEventListener("resize", fitCard);
 
     const svgNS = "http://www.w3.org/2000/svg";
     const base = document.getElementById("base");
