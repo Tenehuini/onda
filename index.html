@@ -306,7 +306,7 @@
   <dialog id="rulesDialog">
     <h2>Cómo se juega</h2>
     <ol>
-      <li>Una persona da la pista. Solo ella mira la pantalla: ve la <strong>carta</strong> con dos extremos (por ejemplo, <em>Frío ⟷ Caliente</em>) y dónde cae la <strong>zona objetivo</strong> en el semicírculo.</li>
+      <li>Una persona da la pista. Solo ella mira la pantalla y pulsa <strong>Visualizar</strong>: ve la <strong>carta</strong> con dos extremos (por ejemplo, <em>Frío ⟷ Caliente</em>) y dónde cae la <strong>zona objetivo</strong> en el semicírculo.</li>
       <li>Pulsa <strong>Ocultar</strong>: el semicírculo se tapa de azul y aparece la aguja roja.</li>
       <li>Dice en voz alta una pista que, para ella, quede justo en ese punto entre los dos extremos. Por ejemplo, si la zona está casi en "Caliente", podría decir "una sopa recién servida".</li>
       <li>Su equipo conversa y arrastra la <strong>aguja</strong> hasta donde cree que apunta la pista.</li>
@@ -473,7 +473,7 @@
       goal = goalPoints;
       winner = -1;
       showScreen("game");
-      newRound(false);
+      newRound(false, true);
     }
 
     // ---- Puntos para ganar (solo con dos equipos) ----
