@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Onda</title>
+  <meta name="theme-color" content="#10141f" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Onda" />
+  <style>
+    :root {
+      --bg: #10141f;
+      --fg: #f3efe6;
+      --muted: #a9adbd;
+      --dial: #f3efe6;
+      --dial-edge: #2a3045;
+      --z2: #f2b134;
+      --z3: #ef6f4c;
+      --z4: #2fb6a3;
+      --cover: #2f6fd6;
+      --needle: #e23b3b;
+      --card-left: #9fd3f5;
+      --card-right: #f5b89f;
+      --btn: #2a3045;
+      --btn-hover: #3a4260;
+      --panel: #1a2030;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* ---- Pantallas ---- */
+    .screen {
+      display: none;
+      min-height: 100vh;
+      min-height: 100dvh;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+    }
+    .screen.active { display: flex; }
+
+    h1 { margin: 0; letter-spacing: 0.3em; font-weight: 800; }
+
+    button {
+      background: var(--btn);
+      color: var(--fg);
+      border: none;
+      border-radius: 999px;
+      padding: 12px 22px;
+      font-size: 16px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    button:hover { background: var(--btn-hover); }
+    button:disabled { opacity: 0.4; cursor: default; }
+
+    /* ---- Inicio ---- */
+    .home-logo { width: min(260px, 70vw); height: auto; }
+    .home-title {
+      font-size: clamp(48px, 14vw, 80px);
+      letter-spacing: 0.25em;
+      margin-right: -0.25em; /* compensa el espaciado final para centrar */
+    }
+    .home-tagline { margin: -12px 0 8px; color: var(--muted); text-align: center; }
+    .home-section {
+      width: min(360px, 100%);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .home-section h2 {
+      margin: 0 0 4px;
+      font-size: 14px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      text-align: center;
+    }
+    .btn-big {
+      width: 100%;
+      padding: 18px 22px;
+      font-size: 20px;
+      font-weight: 800;
+      border-radius: 18px;
+    }
+    .btn-one { background: var(--z4); color: #10141f; }
+    .btn-one:hover { background: #45c9b6; }
+    .btn-two { background: var(--z3); color: #10141f; }
+    .btn-two:hover { background: #f4876a; }
+    .home-links { display: flex; gap: 12px; }
+    .home-links button { flex: 1; border-radius: 18px; }
+
+    /* ---- Ventanas de ayuda ---- */
+    dialog {
+      width: min(460px, calc(100% - 32px));
+      max-height: calc(100dvh - 64px);
+      border: none;
+      border-radius: 20px;
+      padding: 24px;
+      background: var(--panel);
+      color: var(--fg);
+    }
+    dialog::backdrop { background: rgba(5, 8, 15, 0.7); }
+    dialog h2 { margin: 0 0 16px; }
+    dialog h3 { margin: 20px 0 8px; font-size: 17px; }
+    dialog ol, dialog ul { margin: 0; padding-left: 22px; line-height: 1.5; }
+    dialog li + li { margin-top: 6px; }
+    dialog p { line-height: 1.5; }
+    .dialog-actions { display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px; }
+    .pill {
+      display: inline-block;
+      min-width: 1.6em;
+      padding: 0 6px;
+      border-radius: 6px;
+      color: #10141f;
+      font-weight: 800;
+      text-align: center;
+    }
+    #installNow { background: var(--z4); color: #10141f; }
+
+    /* ---- Juego ---- */
+    .topbar {
+      width: min(640px, 100%);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .topbar button { padding: 8px 16px; font-size: 14px; }
+    .scoreboard { display: flex; gap: 8px; font-weight: 700; }
+    .team {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--panel);
+      border: 2px solid transparent;
+      white-space: nowrap;
+    }
+    .team.current { border-color: var(--fg); }
+    .turn { margin: -12px 0 0; color: var(--muted); min-height: 1.2em; }
+
+    #dial { width: min(640px, 100%); height: auto; display: block; }
+    .zone-label {
+      font-weight: 800;
+      font-size: 22px;
+      fill: #10141f;
+      text-anchor: middle;
+      dominant-baseline: middle;
+      pointer-events: none;
+    }
+    .score {
+      min-height: 1.4em;
+      font-size: 28px;
+      font-weight: 800;
+      text-align: center;
+    }
+    .card {
+      width: min(420px, 100%);
+      display: flex;
+      align-items: stretch;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+      font-weight: 800;
+      font-size: 22px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .card-side {
+      flex: 1;
+      padding: 18px 12px;
+      text-align: center;
+      color: #10141f;
+    }
+    .card-side.left { background: var(--card-left); }
+    .card-side.right { background: var(--card-right); }
+    .card-arrow {
+      display: flex;
+      align-items: center;
+      padding: 0 10px;
+      background: var(--fg);
+      color: #10141f;
+    }
+    #needle { cursor: grab; touch-action: none; }
+    #needle.dragging { cursor: grabbing; }
+    .controls { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  </style>
+</head>
+<body>
+  <!-- ================= PANTALLA DE INICIO ================= -->
+  <section id="home" class="screen active">
+    <svg class="home-logo" viewBox="0 0 600 320" aria-hidden="true">
+      <path d="M 20 300 A 280 280 0 0 1 580 300 Z" fill="var(--dial)" />
+      <g id="logoZone"></g>
+      <line x1="300" y1="300" x2="281" y2="81" stroke="var(--needle)" stroke-width="12" stroke-linecap="round" />
+      <circle cx="300" cy="300" r="18" fill="var(--dial-edge)" />
+    </svg>
+    <h1 class="home-title">ONDA</h1>
+    <p class="home-tagline">Da una pista. Encuentra la onda.</p>
+
+    <div class="home-section">
+      <h2>¿Cómo quieren jugar?</h2>
+      <button class="btn-big btn-one" data-teams="1">Un equipo</button>
+      <button class="btn-big btn-two" data-teams="2">Dos equipos</button>
+    </div>
+
+    <div class="home-section">
+      <div class="home-links">
+        <button id="openRules">Cómo se juega</button>
+        <button id="openInstall">Cómo instalar la app</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Cómo se juega -->
+  <dialog id="rulesDialog">
+    <h2>Cómo se juega</h2>
+    <ol>
+      <li>Una persona da la pista. Solo ella mira la pantalla: ve la <strong>carta</strong> con dos extremos (por ejemplo, <em>Frío ⟷ Caliente</em>) y dónde cae la <strong>zona objetivo</strong> en el semicírculo.</li>
+      <li>Pulsa <strong>Ocultar</strong>: el semicírculo se tapa de azul y aparece la aguja roja.</li>
+      <li>Dice en voz alta una pista que, para ella, quede justo en ese punto entre los dos extremos. Por ejemplo, si la zona está casi en "Caliente", podría decir "una sopa recién servida".</li>
+      <li>Su equipo conversa y arrastra la <strong>aguja</strong> hasta donde cree que apunta la pista.</li>
+      <li>Pulsan <strong>Mostrar</strong> y ven cuántos puntos sacaron:
+        <span class="pill" style="background: var(--z4)">4</span> en el centro,
+        <span class="pill" style="background: var(--z3)">3</span> a los lados y
+        <span class="pill" style="background: var(--z2)">2</span> en las puntas. Fuera de la zona, 0.</li>
+      <li>Pulsan <strong>Nueva ronda</strong> y otra persona da la pista.</li>
+    </ol>
+    <h3>Con un equipo</h3>
+    <p>Juegan todos juntos y suman puntos entre todos. Vayan turnándose para dar la pista.</p>
+    <h3>Con dos equipos</h3>
+    <p>Los equipos se turnan en cada ronda. Cada uno suma sus propios puntos y gana el que tenga más al final.</p>
+    <div class="dialog-actions">
+      <button data-close>Entendido</button>
+    </div>
+  </dialog>
+
+  <!-- Cómo instalar -->
+  <dialog id="installDialog">
+    <h2>Cómo instalar la app</h2>
+    <p>Instala Onda en tu pantalla de inicio para abrirla como una app, a pantalla completa.</p>
+    <h3>iPhone o iPad (Safari)</h3>
+    <ol>
+      <li>Abre esta página en <strong>Safari</strong>.</li>
+      <li>Toca el botón <strong>Compartir</strong> (el cuadrado con una flecha hacia arriba).</li>
+      <li>Elige <strong>Añadir a pantalla de inicio</strong> y toca <strong>Añadir</strong>.</li>
+    </ol>
+    <h3>Android (Chrome)</h3>
+    <ol>
+      <li>Abre esta página en <strong>Chrome</strong>.</li>
+      <li>Toca el menú <strong>⋮</strong> arriba a la derecha.</li>
+      <li>Elige <strong>Instalar app</strong> o <strong>Añadir a pantalla de inicio</strong>.</li>
+    </ol>
+    <h3>Ordenador (Chrome o Edge)</h3>
+    <ol>
+      <li>Haz clic en el icono de <strong>instalar</strong> que aparece a la derecha de la barra de direcciones.</li>
+    </ol>
+    <div class="dialog-actions">
+      <button id="installNow" hidden>Instalar ahora</button>
+      <button data-close>Cerrar</button>
+    </div>
+  </dialog>
+
+  <!-- ================= PANTALLA DE JUEGO ================= -->
+  <section id="game" class="screen">
+    <div class="topbar">
+      <button id="backHome">← Inicio</button>
+      <div id="scoreboard" class="scoreboard"></div>
+    </div>
+    <p id="turn" class="turn"></p>
+
+    <svg id="dial" viewBox="0 0 600 320" aria-label="Semicírculo de Onda">
+      <!-- Fondo del semicírculo -->
+      <path id="base" fill="var(--dial)" stroke="var(--dial-edge)" stroke-width="6" />
+      <!-- Zona objetivo (se rellena por JS) -->
+      <g id="target"></g>
+      <!-- Tapa azul que oculta los valores -->
+      <path id="cover" fill="var(--cover)" stroke="var(--dial-edge)" stroke-width="6" visibility="hidden" />
+      <!-- Aguja roja arrastrable -->
+      <g id="needle" visibility="hidden">
+        <line id="needleLine" x1="300" y1="300" stroke="var(--needle)" stroke-width="8" stroke-linecap="round" />
+        <circle id="needleKnob" r="16" fill="var(--needle)" />
+      </g>
+      <!-- Pivote central -->
+      <circle cx="300" cy="300" r="14" fill="var(--dial-edge)" />
+    </svg>
+
+    <div id="score" class="score" aria-live="polite"></div>
+
+    <div class="card" aria-label="Carta">
+      <span id="cardLeft" class="card-side left"></span>
+      <span class="card-arrow">⟷</span>
+      <span id="cardRight" class="card-side right"></span>
+    </div>
+
+    <div class="controls">
+      <button id="toggle">Ocultar</button>
+      <button id="newRound">Nueva ronda</button>
+    </div>
+  </section>
+
+  <script>
+    // =============== Navegación entre pantallas ===============
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach((s) =>
+        s.classList.toggle("active", s.id === id)
+      );
+    }
+
+    // =============== Ventanas de ayuda ===============
+    const rulesDialog = document.getElementById("rulesDialog");
+    const installDialog = document.getElementById("installDialog");
+    document.getElementById("openRules").addEventListener("click", () => rulesDialog.showModal());
+    document.getElementById("openInstall").addEventListener("click", () => installDialog.showModal());
+    document.querySelectorAll("dialog").forEach((d) => {
+      d.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", () => d.close()));
+      // Cerrar al tocar fuera de la ventana.
+      d.addEventListener("click", (e) => { if (e.target === d) d.close(); });
+    });
+
+    // Instalación directa en navegadores que la permiten (Chrome, Edge, Android).
+    let installPrompt = null;
+    const installNow = document.getElementById("installNow");
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      installPrompt = e;
+      installNow.hidden = false;
+    });
+    installNow.addEventListener("click", async () => {
+      if (!installPrompt) return;
+      installPrompt.prompt();
+      await installPrompt.userChoice;
+      installPrompt = null;
+      installNow.hidden = true;
+      installDialog.close();
+    });
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+    }
+
+    // =============== Equipos y marcador ===============
+    let teamCount = 1;
+    let teamScores = [0];
+    let currentTeam = 0;
+    const scoreboard = document.getElementById("scoreboard");
+    const turnEl = document.getElementById("turn");
+
+    function renderScoreboard() {
+      if (teamCount === 1) {
+        scoreboard.innerHTML = `<span class="team">Puntos: ${teamScores[0]}</span>`;
+        turnEl.textContent = "";
+      } else {
+        scoreboard.innerHTML = teamScores
+          .map((s, i) => `<span class="team${i === currentTeam ? " current" : ""}">Equipo ${i + 1}: ${s}</span>`)
+          .join("");
+        turnEl.textContent = `Turno del Equipo ${currentTeam + 1}`;
+      }
+    }
+
+    function startGame(teams) {
+      teamCount = teams;
+      teamScores = Array(teams).fill(0);
+      currentTeam = 0;
+      showScreen("game");
+      newRound(false);
+    }
+
+    document.querySelectorAll("[data-teams]").forEach((b) =>
+      b.addEventListener("click", () => startGame(Number(b.dataset.teams)))
+    );
+    document.getElementById("backHome").addEventListener("click", () => {
+      if (confirm("¿Volver al inicio? Se perderá la partida actual.")) showScreen("home");
+    });
+
+    // =============== Semicírculo y zona objetivo ===============
+    const CX = 300, CY = 300, R = 280;
+    const SLICE = 10;                 // grados por división
+    const POINTS = [2, 3, 4, 3, 2];   // puntuación de cada división
+    const COLORS = { 2: "var(--z2)", 3: "var(--z3)", 4: "var(--z4)" };
+
+    // Cartas: [extremo izquierdo, extremo derecho]. Añade más aquí.
+    const CARDS = [
+      ["Frío", "Caliente"],
+      ["Bajo", "Alto"],
+      ["Malo", "Bueno"],
+    ];
+    let lastCard = -1;
+
+    function drawCard() {
+      // Elegimos una carta al azar, sin repetir la de la ronda anterior.
+      let i;
+      do {
+        i = Math.floor(Math.random() * CARDS.length);
+      } while (CARDS.length > 1 && i === lastCard);
+      lastCard = i;
+      document.getElementById("cardLeft").textContent = CARDS[i][0];
+      document.getElementById("cardRight").textContent = CARDS[i][1];
+    }
+
+    const svgNS = "http://www.w3.org/2000/svg";
+    const base = document.getElementById("base");
+    const target = document.getElementById("target");
+    const toggleBtn = document.getElementById("toggle");
+
+    // Ángulo en grados: 0 = derecha, 180 = izquierda.
+    function polar(angleDeg, radius) {
+      const a = (angleDeg * Math.PI) / 180;
+      return [CX + radius * Math.cos(a), CY - radius * Math.sin(a)];
+    }
+
+    function wedgePath(fromDeg, toDeg, radius) {
+      const [x1, y1] = polar(fromDeg, radius);
+      const [x2, y2] = polar(toDeg, radius);
+      const largeArc = toDeg - fromDeg > 180 ? 1 : 0;
+      // sweep 0 porque en SVG la Y crece hacia abajo
+      return `M ${CX} ${CY} L ${x1} ${y1} A ${radius} ${radius} 0 ${largeArc} 0 ${x2} ${y2} Z`;
+    }
+
+    base.setAttribute("d", wedgePath(0, 180, R));
+    const cover = document.getElementById("cover");
+
+    // Logo de la pantalla de inicio: zona objetivo fija, ligeramente a la izquierda.
+    POINTS.forEach((pts, i) => {
+      const p = document.createElementNS(svgNS, "path");
+      p.setAttribute("d", wedgePath(70 + i * SLICE, 80 + i * SLICE, R));
+      p.setAttribute("fill", COLORS[pts]);
+      document.getElementById("logoZone").appendChild(p);
+    });
+    cover.setAttribute("d", wedgePath(0, 180, R));
+
+    // ---- Aguja ----
+    const svg = document.getElementById("dial");
+    const needle = document.getElementById("needle");
+    const needleLine = document.getElementById("needleLine");
+    const needleKnob = document.getElementById("needleKnob");
+    const NEEDLE_LEN = R - 30;
+    let needleAngle = 90;
+
+    function setNeedle(angleDeg) {
+      needleAngle = Math.min(180, Math.max(0, angleDeg));
+      const [x, y] = polar(needleAngle, NEEDLE_LEN);
+      needleLine.setAttribute("x2", x);
+      needleLine.setAttribute("y2", y);
+      needleKnob.setAttribute("cx", x);
+      needleKnob.setAttribute("cy", y);
+    }
+
+    // Convierte la posición del puntero a un ángulo respecto al centro.
+    function pointerAngle(evt) {
+      const pt = svg.createSVGPoint();
+      pt.x = evt.clientX;
+      pt.y = evt.clientY;
+      const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+      let deg = (Math.atan2(CY - p.y, p.x - CX) * 180) / Math.PI;
+      // Por debajo de la base: lo pegamos al lado más cercano.
+      if (deg < 0) deg = deg < -90 ? 180 : 0;
+      return deg;
+    }
+
+    needle.addEventListener("pointerdown", (evt) => {
+      if (!covered) return; // solo se mueve mientras está tapado
+      needle.setPointerCapture(evt.pointerId);
+      needle.classList.add("dragging");
+      setNeedle(pointerAngle(evt));
+    });
+    needle.addEventListener("pointermove", (evt) => {
+      if (needle.hasPointerCapture(evt.pointerId)) setNeedle(pointerAngle(evt));
+    });
+    const endDrag = (evt) => {
+      if (needle.hasPointerCapture(evt.pointerId)) needle.releasePointerCapture(evt.pointerId);
+      needle.classList.remove("dragging");
+    };
+    needle.addEventListener("pointerup", endDrag);
+    needle.addEventListener("pointercancel", endDrag);
+
+    function drawTarget(startDeg) {
+      target.innerHTML = "";
+      POINTS.forEach((pts, i) => {
+        // Recortamos cada franja a los límites del semicírculo (0°–180°).
+        const from = Math.max(0, startDeg + i * SLICE);
+        const to = Math.min(180, startDeg + (i + 1) * SLICE);
+        if (to <= from) return; // franja totalmente fuera
+
+        const slice = document.createElementNS(svgNS, "path");
+        slice.setAttribute("d", wedgePath(from, to, R - 3));
+        slice.setAttribute("fill", COLORS[pts]);
+        slice.setAttribute("stroke", "var(--dial)");
+        slice.setAttribute("stroke-width", "1.5");
+        target.appendChild(slice);
+
+        // Si la franja asoma muy poco, no cabe el número.
+        if (to - from < 6) return;
+        const [lx, ly] = polar((from + to) / 2, R * 0.82);
+        const label = document.createElementNS(svgNS, "text");
+        label.setAttribute("x", lx);
+        label.setAttribute("y", ly);
+        label.setAttribute("class", "zone-label");
+        label.textContent = pts;
+        target.appendChild(label);
+      });
+    }
+
+    // ---- Puntuación ----
+    const scoreEl = document.getElementById("score");
+    let targetStart = 0;
+    let roundScored = false;
+
+    // Puntos según la franja (sin recortar) en la que cae la aguja.
+    function scoreFor(angleDeg) {
+      const i = Math.floor((angleDeg - targetStart) / SLICE);
+      return i >= 0 && i < POINTS.length ? POINTS[i] : 0;
+    }
+
+    function scoreRound() {
+      const pts = scoreFor(needleAngle);
+      teamScores[currentTeam] += pts;
+      roundScored = true;
+      toggleBtn.disabled = true; // la ronda ya está cerrada
+      scoreEl.textContent = pts === 1 ? "1 punto" : `${pts} puntos`;
+      scoreEl.style.color = pts ? COLORS[pts] : "var(--fg)";
+      renderScoreboard();
+    }
+
+    function newRound(nextTurn = true) {
+      // Con dos equipos, el turno pasa al otro equipo.
+      if (nextTurn && teamCount > 1) currentTeam = (currentTeam + 1) % teamCount;
+
+      // Solo la franja central (el 4) tiene que caber entera dentro de los 180°.
+      // Las demás pueden quedar recortadas por los bordes.
+      const center = Math.floor(POINTS.length / 2);
+      const minStart = -center * SLICE;                       // 4 pegado a 0°
+      const maxStart = 180 - (center + 1) * SLICE;            // 4 pegado a 180°
+      targetStart = minStart + Math.random() * (maxStart - minStart);
+      drawTarget(targetStart);
+      drawCard();
+      scoreEl.textContent = "";
+      roundScored = false;
+      toggleBtn.disabled = false;
+      needle.setAttribute("visibility", "hidden");
+      setCovered(false);
+      renderScoreboard();
+    }
+
+    let covered = false;
+    function setCovered(value) {
+      covered = value;
+      cover.setAttribute("visibility", covered ? "visible" : "hidden");
+      toggleBtn.textContent = covered ? "Mostrar" : "Ocultar";
+      if (covered) {
+        // Al tapar, la aguja aparece en el medio, lista para arrastrar.
+        setNeedle(90);
+        needle.setAttribute("visibility", "visible");
+      } else if (needle.getAttribute("visibility") === "visible" && !roundScored) {
+        // Al destapar con la aguja puesta, se suman los puntos de la ronda.
+        scoreRound();
+      }
+    }
+
+    toggleBtn.addEventListener("click", () => setCovered(!covered));
+    document.getElementById("newRound").addEventListener("click", () => newRound());
+  </script>
+</body>
+</html>
